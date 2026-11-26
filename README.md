@@ -63,9 +63,9 @@ Set `NEXT_PUBLIC_SHOP_CONTACT_EMAIL` to the shop owner email address. It is show
 
 ## 7. Mobile app (Android)
 
-The `mobile/` folder holds an Expo app that is a native client for this same shop. It uses this project's Supabase, the same Google accounts, the same products and the same cart. It does not have its own backend, and it does not take payment.
+The native client is maintained in a separate repository, `electronics-shop-mobile`. It uses this project's Supabase, the same Google accounts and products, and the shared `cart_items` table. It does not have its own backend and does not take payment.
 
-Two things must be in place first:
+Three things must be in place first:
 
 - `supabase/cart.sql` has been run (step 1.4 above), otherwise the cart is not shared.
 - These redirect URLs have been added to Supabase Authentication > URL Configuration > Redirect URLs:
@@ -76,24 +76,11 @@ Two things must be in place first:
   ```
 
   The first is what a development build or APK uses. The second only matters for testing in Expo Go. If the URI the app is using is not in the allowlist, Supabase does not show an error: it redirects to the Site URL instead, which signs the customer in on the web shop and leaves the phone showing a failed sign-in.
+- `EXPO_PUBLIC_API_URL` in the mobile repo points at this deployed site. A phone cannot reach `localhost`.
 
-  Google Cloud Console needs no change for mobile. The OAuth handshake starts at Supabase, so Google only ever sees the Supabase callback URI.
+Google Cloud Console needs no change for mobile. The OAuth handshake starts at Supabase, so Google only ever sees the Supabase callback URI.
 
-Then:
-
-1. `cd mobile && npm install`
-2. `cp .env.example .env` and fill in `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` from Settings > API. Keep `EXPO_PUBLIC_API_URL` pointed at the deployed shop; a phone cannot reach `localhost`.
-3. `npx expo start --clear`, then open it on the phone.
-4. Google sign-in needs a development build or an APK, because Expo Go cannot handle the app's `benchsupply://` scheme:
-
-   ```bash
-   npx expo install expo-dev-client
-   npx expo run:android
-   ```
-
-Full instructions, including how to build an APK, are in `mobile/README.md`.
-
-The app never receives the Mailgun key or a Supabase service role key. Orders are placed by calling this project's own `/api/checkout`, which is the only place `place_order` and the confirmation email run.
+See `electronics-shop-mobile/README.md` for setup, sign-in, and APK build steps. The app never receives the Mailgun key or a Supabase service role key. Orders are placed by calling this project's own `/api/checkout`, which is the only place `place_order` and the confirmation email run.
 
 ## 8. Troubleshooting
 
@@ -102,6 +89,6 @@ The app never receives the Mailgun key or a Supabase service role key. Orders ar
 - Order saved but no email: check Mailgun sandbox recipient verification or API key/domain
 - Wrong redirect after login: ensure `next` parameter is valid
 - Missing environment variables: verify all vars are set in Vercel/local
-- App says "Bench Supply needs configuring": `mobile/.env` is missing or the dev server needs `--clear`, because `EXPO_PUBLIC_` values are baked in when the bundle is built
+- Mobile app says "Bench Supply needs configuring": the mobile repo's `.env` is missing or the dev server needs `--clear`, because `EXPO_PUBLIC_` values are baked in when the bundle is built
 - Cart does not follow you between web and phone: `supabase/cart.sql` has not been run
 - Google sign-in on the phone closes without signing in: `benchsupply://auth/callback` is not an allowed Supabase redirect URL, or you are in Expo Go instead of a development build. The app prints the exact URI it is using as `[auth] redirect URI:` in the Metro terminal.
