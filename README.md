@@ -63,7 +63,7 @@ Set `NEXT_PUBLIC_SHOP_CONTACT_EMAIL` to the shop owner email address. It is show
 
 ## 7. Mobile app (Android)
 
-The native client is maintained in a separate repository, `electronics-shop-mobile`. It uses this project's Supabase, the same Google accounts and products, and the shared `cart_items` table. It does not have its own backend and does not take payment.
+The native client is maintained in a separate repository, [electronics-shop-mobile](https://github.com/abdulrahmontim/electronics-shop-mobile). It uses this project's Supabase, the same Google accounts and products, and the shared `cart_items` table. It does not have its own backend and does not take payment.
 
 Three things must be in place first:
 
@@ -80,7 +80,7 @@ Three things must be in place first:
 
 Google Cloud Console needs no change for mobile. The OAuth handshake starts at Supabase, so Google only ever sees the Supabase callback URI.
 
-See `electronics-shop-mobile/README.md` for setup, sign-in, and APK build steps. The app never receives the Mailgun key or a Supabase service role key. Orders are placed by calling this project's own `/api/checkout`, which is the only place `place_order` and the confirmation email run.
+See [the mobile repo README](https://github.com/abdulrahmontim/electronics-shop-mobile#readme) for setup, sign-in, and APK build steps. The app never receives the Mailgun key or a Supabase service role key. Orders are placed by calling this project's own `/api/checkout`, which is the only place `place_order` and the confirmation email run.
 
 ## 8. Troubleshooting
 
