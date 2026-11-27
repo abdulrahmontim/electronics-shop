@@ -1,27 +1,35 @@
 # Final Report
 
 ## Built
-- Next.js 15 App Router app with all routes: home, product, cart, checkout, login, orders, order detail, auth callback/signout, API checkout
-- Components: Header, CartProvider with localStorage persistence, CartLink, AddToCart, ProductCard, BandArt, Resistor (interactive hero), GoogleButton
-- Lib: config, format helpers (formatNaira with en-NG, formatDate, safeNext), resistor color logic, mailgun email with HTML/text and escaping, Supabase SSR clients (browser/server/middleware) using @supabase/ssr
-- Supabase schema (products, orders, order_items) with RLS and place_order RPC, seed data for 12 products
-- Middleware protecting /checkout and /orders routes
-- Global styles with resistor theme, accessibility (skip link, focus styles, reduced motion), responsive layout
-- README with full setup instructions
 
-## Changes from this document
-None. All implementation follows the specification exactly (no extra dependencies added beyond the required stack).
+- Web repo `electronics-shop`: Next.js 15 App Router shop with catalogue, category filter, product pages, cart, Google sign-in, checkout, orders, order detail, auth callback/signout, and `/api/checkout`.
+- Mobile repo `electronics-shop-mobile`: Expo/React Native Android client using the same Supabase project, Google accounts, products, cart, and orders.
+- Shared `cart_items` table and `cart_add` RPC with RLS. Signed-in carts are database-backed; guest carts merge on sign-in.
+- Orders and order items are created only through `place_order`. Mailgun confirmation email runs only in the web checkout route.
+- Repository-specific `AGENTS.md` files and READMEs replaced/updated; both READMEs now link the two repositories.
+
+## Changes from the original brief
+
+- The single repository was split into two Git repositories. Canonical SQL stays in the web repo; the mobile app calls the deployed web API.
+- Added `supabase/cart.sql` and `supabase/set_images.sql` alongside `schema.sql` and `seed.sql`.
+- Added `/privacy`, `/terms`, product-photo tooling, and automated tests.
+- Mobile npm package renamed to `electronics-shop-mobile`.
+- No new runtime dependencies were added during the split.
 
 ## Manual setup still required
-- Supabase: create project, run supabase/schema.sql then supabase/seed.sql, copy URL and anon key
-- Google Cloud Console: OAuth consent screen, OAuth client (Web) with localhost:3000 and Vercel origins, redirect URI to Supabase auth callback; configure in Supabase Auth with client ID/secret and site/redirect URLs
-- Mailgun: domain, API key, API base (EU if applicable), verify sandbox recipients if using sandbox, optionally set MAILGUN_FROM
-- Vercel: environment variables (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, MAILGUN_API_KEY, MAILGUN_DOMAIN, MAILGUN_API_BASE, MAILGUN_FROM)
+
+- Supabase: apply `schema.sql`, `seed.sql`, and `cart.sql`; optionally apply `set_images.sql`.
+- Google Cloud Console and Supabase Auth: configure OAuth client, consent screen, provider, Site URL, and all web/mobile redirect URLs.
+- Mailgun: configure domain, API key, API base, and approved recipients.
+- Vercel: add every web environment variable and deploy.
+- EAS/local Android build: configure `EXPO_PUBLIC_*` values, build the APK, and install it on a physical device.
 
 ## Not finished
-Nothing. All specified features are implemented.
+
+- Live Supabase, Google, Mailgun, APK, physical-device, and second-account checks were not performed in this environment. They remain manual tests.
 
 ## Testing
-- Typecheck and build validated with placeholder credentials: 
-px next build passes
-- No real external services tested (Supabase/Google/Mailgun) as credentials not available in environment. This remains a manual test as specified.
+
+- Web: `npm run typecheck`, `npm test` (30 tests), and placeholder-credential `next build` passed.
+- Mobile: `npx tsc --noEmit` and `npm run lint` passed.
+- No real external-service calls were made during verification.
